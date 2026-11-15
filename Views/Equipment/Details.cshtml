@@ -1,0 +1,210 @@
+@model AgricultureEquipmentRental.ViewModels.Equipment.EquipmentDetailsViewModel
+@{
+    ViewData["Title"] = $"{Model.Equipment.EquipmentName} - Details";
+    var eq = Model.Equipment;
+    var primaryImg = eq.Images.FirstOrDefault(i => i.IsPrimary)?.ImagePath ?? eq.Images.FirstOrDefault()?.ImagePath ?? "/images/no-image.png";
+}
+
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-success text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-success text-decoration-none">Marketplace</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@eq.EquipmentName</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Images & Gallery -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-3 mb-4">
+                <div class="main-image-container mb-3 text-center bg-light rounded" style="height: 380px; overflow: hidden;">
+                    <img id="mainImage" src="@primaryImg" class="img-fluid rounded" style="max-height: 100%; object-fit: contain;" alt="@eq.EquipmentName" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                </div>
+                <!-- Thumbnails -->
+                @if (eq.Images.Count > 1)
+                {
+                    <div class="d-flex gap-2 overflow-auto py-2">
+                        @foreach (var img in eq.Images)
+                        {
+                            <img src="@img.ImagePath" class="thumbnail-img rounded border p-1 cursor-pointer" style="width: 80px; height: 60px; object-fit: cover;" onclick="switchMainImage('@img.ImagePath')" />
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Description & Specs -->
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h4 class="fw-bold text-success mb-3"><i class="bi bi-info-circle me-2"></i>Machine Overview & Specs</h4>
+                <p class="text-secondary leading-relaxed">@eq.Description</p>
+                <div class="row g-3 mt-2">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <span class="text-muted small d-block">Brand / Manufacturer</span>
+                            <span class="fw-bold text-dark">@eq.Brand</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <span class="text-muted small d-block">Model</span>
+                            <span class="fw-bold text-dark">@eq.Model</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <span class="text-muted small d-block">Manufacturing Year</span>
+                            <span class="fw-bold text-dark">@eq.ManufacturingYear</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded">
+                            <span class="text-muted small d-block">Category</span>
+                            <span class="fw-bold text-dark">@eq.Category.CategoryName</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Reviews -->
+            <div class="card border-0 shadow-sm p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold text-success mb-0"><i class="bi bi-chat-quote-fill me-2"></i>Farmer Reviews</h4>
+                    <span class="badge bg-success-subtle text-success fs-6">
+                        <i class="bi bi-star-fill text-warning me-1"></i>@Model.AverageRating / 5 (@Model.ReviewsCount reviews)
+                    </span>
+                </div>
+
+                @if (!eq.Reviews.Any(r => r.IsApproved))
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-star fs-2 d-block mb-1 text-muted"></i>
+                        No reviews yet for this equipment. Rent and be the first to share your experience!
+                    </div>
+                }
+                else
+                {
+                    <div class="reviews-list">
+                        @foreach (var rev in eq.Reviews.Where(r => r.IsApproved))
+                        {
+                            <div class="border-bottom py-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div class="fw-bold text-dark">@rev.User.FullName</div>
+                                    <div class="text-warning small">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= rev.Rating)
+                                            {
+                                                <i class="bi bi-star-fill"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-star"></i>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                                <p class="text-secondary small mb-1">@rev.ReviewText</p>
+                                <span class="text-muted text-xs">@rev.CreatedAt.ToString("dd MMM yyyy")</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Pricing & Booking Card -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4 sticky-top" style="top: 80px;">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-success">@eq.Category.CategoryName</span>
+                    @if (eq.AvailabilityStatus == AvailabilityStatus.Available)
+                    {
+                        <span class="badge bg-success-subtle text-success border border-success">
+                            <i class="bi bi-check-circle-fill me-1"></i> Available for Rent
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">
+                            <i class="bi bi-hourglass-split me-1"></i> @eq.AvailabilityStatus
+                        </span>
+                    }
+                </div>
+
+                <h2 class="fw-bold text-dark mb-1">@eq.EquipmentName</h2>
+                <p class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i>@eq.Village, Taluka @eq.Taluka, @eq.District, @eq.State (@eq.Pincode)</p>
+
+                <div class="p-3 bg-light rounded-3 mb-4">
+                    <div class="d-flex justify-content-between align-items-baseline mb-2 pb-2 border-bottom">
+                        <span class="text-muted">Daily Rental Rate:</span>
+                        <span class="fs-4 fw-bold text-success">&#8377;@eq.DailyRate.ToString("N0") <small class="text-muted fs-6">/day</small></span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-baseline mb-2 pb-2 border-bottom">
+                        <span class="text-muted">Weekly Rental Rate:</span>
+                        <span class="fw-bold text-dark">&#8377;@eq.WeeklyRate.ToString("N0") <small class="text-muted">/week</small></span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-baseline">
+                        <span class="text-muted">Security Deposit:</span>
+                        <span class="fw-bold text-secondary">&#8377;@eq.SecurityDeposit.ToString("N0")</span>
+                    </div>
+                </div>
+
+                <!-- Owner Information -->
+                <div class="card border-0 bg-success-subtle p-3 mb-4">
+                    <h6 class="fw-bold text-success mb-2"><i class="bi bi-person-badge-fill me-1"></i>Owner Details</h6>
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" style="width: 45px; height: 45px; font-weight: bold;">
+                            @eq.Owner.User.FullName.Substring(0, 1)
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark">@(eq.Owner.OrganizationName ?? eq.Owner.User.FullName)</div>
+                            <span class="badge bg-success text-white small">@eq.Owner.OwnerType</span>
+                            <span class="d-block text-muted small mt-1"><i class="bi bi-geo-alt-fill text-success me-1"></i>@eq.Owner.User.District, @eq.Owner.User.State</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Call to action button -->
+                <div class="d-grid gap-2">
+                    @if (Model.IsOwner)
+                    {
+                        <a asp-action="Edit" asp-route-id="@eq.EquipmentId" class="btn btn-warning btn-lg fw-bold text-dark py-3">
+                            <i class="bi bi-pencil-square me-2"></i> Edit My Equipment
+                        </a>
+                    }
+                    else if (eq.AvailabilityStatus == AvailabilityStatus.Available)
+                    {
+                        <a asp-controller="Booking" asp-action="Create" asp-route-equipmentId="@eq.EquipmentId" class="btn btn-success btn-lg fw-bold py-3 shadow">
+                            <i class="bi bi-calendar-check-fill me-2"></i> Book This Machine Now
+                        </a>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary btn-lg fw-bold py-3" disabled>
+                            <i class="bi bi-slash-circle me-2"></i> Currently Unavailable
+                        </button>
+                    }
+                </div>
+
+                <div class="text-center mt-3">
+                    <span class="text-muted small"><i class="bi bi-shield-check text-success me-1"></i> Verified & Safe Rental Guarantee</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function switchMainImage(src) {
+            document.getElementById('mainImage').src = src;
+        }
+    </script>
+    <style>
+        .cursor-pointer { cursor: pointer; }
+        .thumbnail-img:hover { border-color: #2E7D32 !important; }
+        .bg-success-subtle { background-color: #E8F5E9 !important; }
+        .text-xs { font-size: 0.75rem; }
+    </style>
+}

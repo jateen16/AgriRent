@@ -1,0 +1,45 @@
+@model AgricultureEquipmentRental.Models.Booking
+@{
+    ViewData["Title"] = "Payment Failed";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-4 text-center">
+                <div class="mb-3">
+                    <div class="rounded-circle bg-danger text-white d-inline-flex align-items-center justify-content-center shadow" style="width: 80px; height: 80px;">
+                        <i class="bi bi-x-lg fs-1"></i>
+                    </div>
+                </div>
+
+                <h3 class="fw-bold text-danger mb-1">Payment Failed / Declined</h3>
+                <p class="text-muted mb-4">We were unable to complete your simulated payment transaction.</p>
+
+                <div class="card border-0 bg-light p-3 text-start mb-4 rounded-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Booking Reference:</span>
+                        <span class="fw-bold font-monospace">#@Model.BookingCode</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Machine:</span>
+                        <span class="fw-bold">@Model.Equipment.EquipmentName</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted small">Amount Attempted:</span>
+                        <span class="fw-bold text-danger">&#8377;@Model.TotalAmount.ToString("N2")</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <a asp-action="Checkout" asp-route-bookingId="@Model.BookingId" class="btn btn-danger fw-bold px-4 py-2">
+                        <i class="bi bi-arrow-repeat me-1"></i> Try Payment Again
+                    </a>
+                    <a asp-controller="Booking" asp-action="Details" asp-route-id="@Model.BookingId" class="btn btn-outline-secondary fw-bold px-4 py-2">
+                        View Booking Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

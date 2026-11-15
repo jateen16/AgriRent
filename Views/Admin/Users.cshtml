@@ -1,0 +1,136 @@
+@model AgricultureEquipmentRental.ViewModels.Admin.UserManagementViewModel
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container-fluid my-4">
+    <div class="card border-0 shadow-sm p-4">
+        <div class="row align-items-center mb-4">
+            <div class="col-md-6">
+                <h3 class="fw-bold text-success"><i class="bi bi-people-fill me-2"></i>User Management</h3>
+                <p class="text-muted mb-0">View, search, filter, and toggle active status of all users.</p>
+            </div>
+            <div class="col-md-6 mt-3 mt-md-0">
+                <form method="get" class="row g-2 justify-content-md-end">
+                    <div class="col-auto">
+                        <select asp-for="SelectedRole" class="form-select border-success-subtle">
+                            <option value="">All Roles</option>
+                            <option value="Farmer">Farmers</option>
+                            <option value="Owner">Owners</option>
+                            <option value="Organization">Organizations</option>
+                            <option value="Admin">Admins</option>
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <input asp-for="SearchQuery" class="form-control border-success-subtle" placeholder="Search by name, email..." />
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-success fw-bold"><i class="bi bi-search me-1"></i> Search</button>
+                    </div>
+                    <div class="col-auto">
+                        <a asp-action="Users" class="btn btn-outline-secondary fw-bold">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-1"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th class="ps-3">Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Location</th>
+                        <th>Verified</th>
+                        <th>Status</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Users.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No users found matching parameters.</td>
+                        </tr>
+                    }
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <div class="d-flex align-items-center">
+                                    @if (!string.IsNullOrEmpty(user.ProfileImagePath))
+                                    {
+                                        <img src="@user.ProfileImagePath" class="rounded-circle me-2" style="width: 36px; height: 36px; object-fit: cover;" alt="avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-2" style="width: 36px; height: 36px; font-weight: bold;">
+                                            @user.FullName.Substring(0, 1)
+                                        </div>
+                                    }
+                                    <div>
+                                        <a asp-action="UserDetails" asp-route-id="@user.Id" class="fw-semibold text-dark text-decoration-none">@user.FullName</a>
+                                        <span class="d-block text-muted small">Registered: @user.CreatedAt.ToString("dd MMM yyyy")</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@user.Email</td>
+                            <td class="small">@user.PhoneNumber</td>
+                            <td class="small">@user.Village, @user.District</td>
+                            <td>
+                                @if (user.IsVerified)
+                                {
+                                    <span class="badge bg-primary"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Blocked</span>
+                                }
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a asp-action="UserDetails" asp-route-id="@user.Id" class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-eye"></i> Details
+                                    </a>
+                                    <form asp-action="ToggleUserActive" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Are you sure you want to change this user\'s active status?');">
+                                        @if (user.IsActive)
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-slash-circle"></i> Block
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-check-circle"></i> Unblock
+                                            </button>
+                                        }
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

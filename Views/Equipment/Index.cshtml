@@ -1,0 +1,228 @@
+@model AgricultureEquipmentRental.ViewModels.Equipment.EquipmentSearchViewModel
+@{
+    ViewData["Title"] = "Agricultural Equipment Marketplace";
+}
+
+<div class="container-fluid my-4">
+    <!-- Header banner -->
+    <div class="bg-success text-white p-4 rounded-3 mb-4 shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-1"><i class="bi bi-shop me-2"></i>@AppLocalizer.T("Agricultural Machinery Marketplace")</h2>
+                <p class="mb-0 text-white-50">@AppLocalizer.T("Browse and book verified tractors, harvesters, rotavators, and implements from verified local farmers and CHCs.")</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <span class="badge bg-white text-success fs-6 px-3 py-2 fw-bold shadow-sm">
+                    <i class="bi bi-check-circle-fill me-1"></i> @Model.EquipmentList.Count @AppLocalizer.T("Machines Available")
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card border-0 shadow-sm p-3 sticky-top" style="top: 80px; z-index: 10;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-success mb-0"><i class="bi bi-funnel-fill me-1"></i>@AppLocalizer.T("Filters")</h5>
+                    <a asp-action="Index" class="btn btn-sm btn-link text-muted text-decoration-none small">@AppLocalizer.T("Clear All")</a>
+                </div>
+
+                <form method="get" asp-action="Index">
+                    <!-- Category -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">@AppLocalizer.T("Category")</label>
+                        <select asp-for="CategoryId" class="form-select form-select-sm border-success-subtle" asp-items="Model.Categories">
+                            <option value="">@AppLocalizer.T("All Categories")</option>
+                        </select>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Location (District/Taluka/Village)</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light"><i class="bi bi-geo-alt-fill text-success"></i></span>
+                            <input asp-for="Location" class="form-control border-success-subtle" placeholder="e.g. Pune, Nashik, Sinnar..." />
+                        </div>
+                    </div>
+
+                    <!-- Dates Check for Availability -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Rental Start Date</label>
+                        <input asp-for="StartDate" type="date" class="form-control form-control-sm border-success-subtle" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Rental End Date</label>
+                        <input asp-for="EndDate" type="date" class="form-control form-control-sm border-success-subtle" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">@AppLocalizer.T("Price Range") (&#8377;/day)</label>
+                        <div class="row g-1">
+                            <div class="col-6">
+                                <input asp-for="MinPrice" type="number" class="form-control form-control-sm border-success-subtle" placeholder="Min &#8377;" />
+                            </div>
+                            <div class="col-6">
+                                <input asp-for="MaxPrice" type="number" class="form-control form-control-sm border-success-subtle" placeholder="Max &#8377;" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Owner Type -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Owner Type</label>
+                        <select asp-for="OwnerType" class="form-select form-select-sm border-success-subtle" asp-items="Html.GetEnumSelectList<OwnerType>()">
+                            <option value="">All Owner Types</option>
+                        </select>
+                    </div>
+
+                    <!-- Sort By -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Sort By</label>
+                        <select asp-for="SortBy" class="form-select form-select-sm border-success-subtle">
+                            <option value="">Newest Listings</option>
+                            <option value="PriceAsc">Price: Low to High</option>
+                            <option value="PriceDesc">Price: High to Low</option>
+                            <option value="Rating">Highest Rated</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-sm fw-bold py-2 shadow-sm">
+                            <i class="bi bi-search me-1"></i> Apply Filters
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Equipment Cards List -->
+        <div class="col-lg-9">
+            @if (Model.EquipmentList.Count == 0)
+            {
+                <div class="card border-0 shadow-sm p-5 text-center">
+                    <i class="bi bi-search fs-1 text-muted mb-3"></i>
+                    <h4 class="fw-bold">No Equipment Found</h4>
+                    <p class="text-muted">No agricultural machinery matched your specific search criteria. Try broadening your location or price filters.</p>
+                    <div>
+                        <a asp-action="Index" class="btn btn-outline-success fw-bold">Reset Filters</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var item in Model.EquipmentList)
+                    {
+                        var primaryImg = item.Images.FirstOrDefault(i => i.IsPrimary)?.ImagePath ?? "/images/no-image.png";
+                        var avgRating = item.Reviews.Any(r => r.IsApproved) ? item.Reviews.Where(r => r.IsApproved).Average(r => r.Rating) : 0;
+                        var reviewCount = item.Reviews.Count(r => r.IsApproved);
+
+                        <div class="col-md-6 col-xl-4">
+                            <div class="card border-0 shadow-sm h-100 equipment-card">
+                                <div class="position-relative">
+                                    <img src="@primaryImg" class="card-img-top" style="height: 200px; object-fit: cover;" alt="@item.EquipmentName" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                                    <span class="badge bg-success position-absolute top-0 end-0 m-2 shadow-sm">
+                                        @item.Category.CategoryName
+                                    </span>
+                                    <span class="badge bg-dark bg-opacity-75 position-absolute bottom-0 start-0 m-2 text-white small">
+                                        <i class="bi bi-geo-alt-fill text-warning me-1"></i> @item.District
+                                    </span>
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <h5 class="card-title fw-bold text-dark mb-0 text-truncate" title="@item.EquipmentName">@item.EquipmentName</h5>
+                                    </div>
+                                    <span class="text-muted small mb-2">@item.Brand @item.Model (@item.ManufacturingYear)</span>
+
+                                    <!-- Rating -->
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="text-warning small me-2">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= Math.Round(avgRating))
+                                                {
+                                                    <i class="bi bi-star-fill"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-star"></i>
+                                                }
+                                            }
+                                        </div>
+                                        <span class="small text-muted">(@reviewCount)</span>
+                                    </div>
+
+                                    <!-- Owner Type Badge -->
+                                    <div class="mb-3">
+                                        @if (item.Owner.OwnerType == OwnerType.GovernmentCHC)
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary border border-primary small">
+                                                <i class="bi bi-building me-1"></i> Gov CHC Center
+                                            </span>
+                                        }
+                                        else if (item.Owner.OwnerType == OwnerType.FPO)
+                                        {
+                                            <span class="badge bg-info-subtle text-info border border-info small">
+                                                <i class="bi bi-people me-1"></i> FPO Cooperative
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-secondary border small">
+                                                <i class="bi bi-person me-1"></i> Private Owner
+                                            </span>
+                                        }
+                                    </div>
+
+                                    <div class="mt-auto border-top pt-3">
+                                        <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                            <div>
+                                                <span class="text-muted small d-block">Daily Rent</span>
+                                                <span class="fs-5 fw-bold text-success">&#8377;@item.DailyRate.ToString("N0")</span>
+                                                <span class="text-muted text-xs">/day</span>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="text-muted small d-block">Weekly Rent</span>
+                                                <span class="fw-semibold text-secondary">&#8377;@item.WeeklyRate.ToString("N0")</span>
+                                            </div>
+                                        </div>
+                                        <div class="d-grid">
+                                            <a asp-action="Details" asp-route-id="@item.EquipmentId" class="btn btn-outline-success fw-bold">
+                                                View Details & Book
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .equipment-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .equipment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.15)!important;
+        }
+        .text-xs {
+            font-size: 0.75rem;
+        }
+        .bg-primary-subtle {
+            background-color: #E3F2FD !important;
+        }
+        .bg-info-subtle {
+            background-color: #E0F7FA !important;
+        }
+    </style>
+}

@@ -1,0 +1,215 @@
+@model AgricultureEquipmentRental.ViewModels.Payment.CheckoutViewModel
+@{
+    ViewData["Title"] = "Payment Checkout";
+    var b = Model.Booking!;
+    var primaryImg = b.Equipment.Images.FirstOrDefault(i => i.IsPrimary)?.ImagePath ?? "/images/no-image.png";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="fw-bold text-success mb-1"><i class="bi bi-shield-lock-fill me-2"></i>Secure Payment Gateway</h3>
+                        <p class="text-muted mb-0">Simulated 256-Bit SSL payment gateway for agricultural equipment rentals.</p>
+                    </div>
+                    <span class="badge bg-light text-secondary border px-3 py-2">
+                        <i class="bi bi-lock-fill text-success me-1"></i> 100% Secure Checkout
+                    </span>
+                </div>
+
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Left: Order Summary -->
+                        <div class="col-md-5">
+                            <div class="card border-0 bg-light p-3 h-100 rounded-3">
+                                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-cart-check me-2"></i>Order Summary</h5>
+
+                                <div class="d-flex mb-3 pb-3 border-bottom">
+                                    <img src="@primaryImg" class="rounded me-3 border" style="width: 75px; height: 60px; object-fit: cover;" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-0">@b.Equipment.EquipmentName</h6>
+                                        <span class="badge bg-secondary small mb-1">@b.Equipment.Category.CategoryName</span>
+                                        <span class="d-block text-muted small">#@b.BookingCode</span>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3 small">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Rental Schedule:</span>
+                                        <span class="fw-semibold">@b.StartDate:dd MMM - @b.EndDate:dd MMM</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Duration:</span>
+                                        <span class="fw-semibold">@b.NumberOfDays Days</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Owner / CHC:</span>
+                                        <span class="fw-semibold">@(b.Owner.OrganizationName ?? b.Owner.User.FullName)</span>
+                                    </div>
+                                </div>
+
+                                <div class="border-top pt-3 mt-auto">
+                                    <div class="d-flex justify-content-between small mb-2">
+                                        <span class="text-muted">Rental Fee (@b.NumberOfDays days &times; &#8377;@b.DailyRate.ToString("N0")):</span>
+                                        <span class="fw-bold">&#8377;@b.SubTotal.ToString("N2")</span>
+                                    </div>
+                                    @if (b.TravelCost > 0 || b.DistanceKm > 0)
+                                    {
+                                        <div class="d-flex justify-content-between small mb-2">
+                                            <span class="text-muted">Distance Travel Transit (@b.DistanceKm.ToString("N0") km @@ &#8377;20/km):</span>
+                                            <span class="fw-bold text-dark">&#8377;@b.TravelCost.ToString("N2")</span>
+                                        </div>
+                                    }
+                                    <div class="d-flex justify-content-between small mb-2 pb-2 border-bottom">
+                                        <span class="text-muted">Refundable Security Deposit:</span>
+                                        <span class="fw-bold text-secondary">&#8377;@b.SecurityDeposit.ToString("N2")</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <span class="fw-bold text-dark">Total Amount Due:</span>
+                                        <span class="fs-4 fw-bold text-success">&#8377;@Model.Amount.ToString("N2")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Payment Options & Simulation Form -->
+                        <div class="col-md-7">
+                            <form asp-action="Process" method="post" id="paymentForm">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" asp-for="BookingId" />
+                                <input type="hidden" asp-for="Amount" />
+
+                                <h5 class="fw-bold text-success border-bottom pb-2 mb-3">
+                                    <i class="bi bi-wallet2 me-1"></i> Choose Payment Method
+                                </h5>
+
+                                <!-- Payment Tabs -->
+                                <ul class="nav nav-pills mb-3" id="paymentTabs" role="tablist">
+                                    <li class="nav-item me-1" role="presentation">
+                                        <button class="nav-link active btn-sm fw-bold" id="upi-tab" data-bs-toggle="pill" data-bs-target="#upi-pane" type="button" onclick="setPaymentMethod('UPI')">
+                                            <i class="bi bi-phone me-1"></i> UPI
+                                        </button>
+                                    </li>
+                                    <li class="nav-item me-1" role="presentation">
+                                        <button class="nav-link btn-sm fw-bold" id="card-tab" data-bs-toggle="pill" data-bs-target="#card-pane" type="button" onclick="setPaymentMethod('DebitCard')">
+                                            <i class="bi bi-credit-card me-1"></i> Card
+                                        </button>
+                                    </li>
+                                    <li class="nav-item me-1" role="presentation">
+                                        <button class="nav-link btn-sm fw-bold" id="netbanking-tab" data-bs-toggle="pill" data-bs-target="#netbanking-pane" type="button" onclick="setPaymentMethod('NetBanking')">
+                                            <i class="bi bi-bank me-1"></i> Net Banking
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link btn-sm fw-bold" id="cod-tab" data-bs-toggle="pill" data-bs-target="#cod-pane" type="button" onclick="setPaymentMethod('CashOnDelivery')">
+                                            <i class="bi bi-cash-stack me-1"></i> Pay on Pickup
+                                        </button>
+                                    </li>
+                                </ul>
+                                <input type="hidden" asp-for="PaymentMethod" id="selectedPaymentMethod" />
+
+                                <div class="tab-content border rounded p-3 mb-4 bg-white" id="paymentTabContent">
+                                    <!-- UPI Pane -->
+                                    <div class="tab-pane fade show active" id="upi-pane" role="tabpanel">
+                                        <div class="mb-3">
+                                            <label asp-for="UpiId" class="form-label fw-semibold small"></label>
+                                            <input asp-for="UpiId" class="form-control border-success-subtle" placeholder="e.g. mobile@upi or username@okhdfcbank" value="farmer@upi" />
+                                            <div class="form-text small text-muted">Supports Google Pay, PhonePe, Paytm, BHIM.</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Card Pane -->
+                                    <div class="tab-pane fade" id="card-pane" role="tabpanel">
+                                        <div class="mb-3">
+                                            <label asp-for="CardNumber" class="form-label fw-semibold small"></label>
+                                            <input asp-for="CardNumber" class="form-control border-success-subtle" placeholder="4111 2222 3333 4444" value="4532 8900 1234 5678" />
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-6 mb-3">
+                                                <label asp-for="ExpiryDate" class="form-label fw-semibold small"></label>
+                                                <input asp-for="ExpiryDate" class="form-control border-success-subtle" placeholder="MM/YY" value="12/28" />
+                                            </div>
+                                            <div class="col-sm-6 mb-3">
+                                                <label asp-for="Cvv" class="form-label fw-semibold small"></label>
+                                                <input asp-for="Cvv" class="form-control border-success-subtle" placeholder="123" value="789" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Net Banking Pane -->
+                                    <div class="tab-pane fade" id="netbanking-pane" role="tabpanel">
+                                        <label class="form-label fw-semibold small">Popular Banks</label>
+                                        <select class="form-select border-success-subtle">
+                                            <option>State Bank of India (SBI)</option>
+                                            <option>Bank of Maharashtra</option>
+                                            <option>HDFC Bank</option>
+                                            <option>ICICI Bank</option>
+                                            <option>Punjab National Bank</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Cash on Delivery Pane -->
+                                    <div class="tab-pane fade" id="cod-pane" role="tabpanel">
+                                        <p class="small text-muted mb-0">
+                                            <i class="bi bi-info-circle text-primary me-1"></i> You can hand over the rental fee and security deposit directly to the owner at the time of machinery pickup.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Simulation Controls for 3rd Year Final Project Presentation -->
+                                <div class="card border border-warning bg-warning-subtle p-3 mb-4 rounded-3">
+                                    <h6 class="fw-bold text-dark mb-1">
+                                        <i class="bi bi-toggles2 text-warning me-1"></i> Academic Project Testing Switch
+                                    </h6>
+                                    <p class="small text-muted mb-2">Simulate real-world payment outcomes for viva/testing:</p>
+                                    <div class="d-flex gap-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="SimulateSuccess" id="simSuccess" value="true" checked />
+                                            <label class="form-check-label fw-semibold text-success" for="simSuccess">
+                                                <i class="bi bi-check-circle me-1"></i> Simulate Successful Payment
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="SimulateSuccess" id="simFail" value="false" />
+                                            <label class="form-check-label fw-semibold text-danger" for="simFail">
+                                                <i class="bi bi-x-circle me-1"></i> Simulate Failed Payment
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success btn-lg fw-bold py-3 shadow">
+                                        <i class="bi bi-lock-fill me-2"></i> Pay &#8377;@Model.Amount.ToString("N0") Securely
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function setPaymentMethod(method) {
+            document.getElementById('selectedPaymentMethod').value = method;
+        }
+    </script>
+    <style>
+        .nav-pills .nav-link.active {
+            background-color: #2E7D32 !important;
+        }
+        .nav-pills .nav-link {
+            color: #555;
+            border: 1px solid #ddd;
+        }
+        .bg-warning-subtle {
+            background-color: #FFFDE7 !important;
+        }
+    </style>
+}

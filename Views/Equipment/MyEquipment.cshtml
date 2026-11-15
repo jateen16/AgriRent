@@ -1,0 +1,137 @@
+﻿@model IEnumerable<AgricultureEquipmentRental.Models.Equipment>
+@{
+    ViewData["Title"] = "My Equipment Fleet";
+}
+
+<div class="container my-4">
+    <div class="card border-0 shadow-sm p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <div>
+                <h3 class="fw-bold text-success mb-1"><i class="bi bi-collection-fill me-2"></i>My Equipment Listings</h3>
+                <p class="text-muted mb-0">Manage your farm machinery fleet, track verification status, and configure availability.</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a asp-action="Create" class="btn btn-success fw-bold shadow-sm">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Add New Equipment
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-1"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th class="ps-3">Machine</th>
+                        <th>Category</th>
+                        <th>Rental Rates</th>
+                        <th>Verification</th>
+                        <th>Availability</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-truck fs-1 d-block mb-2 text-muted"></i>
+                                You haven't added any machinery to your fleet yet.
+                                <div class="mt-2">
+                                    <a asp-action="Create" class="btn btn-sm btn-success fw-bold">Add Your First Machine</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var item in Model)
+                    {
+                        var primaryImg = item.Images.FirstOrDefault(i => i.IsPrimary)?.ImagePath ?? "/images/no-image.png";
+                        <tr>
+                            <td class="ps-3">
+                                <div class="d-flex align-items-center">
+                                    <img src="@primaryImg" class="rounded border me-3" style="width: 60px; height: 48px; object-fit: cover;" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                                    <div>
+                                        <a asp-action="Details" asp-route-id="@item.EquipmentId" class="fw-bold text-dark text-decoration-none">
+                                            @item.EquipmentName
+                                        </a>
+                                        <span class="d-block text-muted small">@item.Brand @item.Model (@item.ManufacturingYear)</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-secondary">@item.Category.CategoryName</span></td>
+                            <td class="small">
+                                <div>Daily: <strong class="text-success">&#8377;@item.DailyRate.ToString("N0")</strong></div>
+                                <div>Weekly: <strong class="text-secondary">&#8377;@item.WeeklyRate.ToString("N0")</strong></div>
+                                <div>Deposit: <strong class="text-muted">&#8377;@item.SecurityDeposit.ToString("N0")</strong></div>
+                            </td>
+                            <td>
+                                @if (item.VerificationStatus == VerificationStatus.Approved)
+                                {
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
+                                }
+                                else if (item.VerificationStatus == VerificationStatus.Pending)
+                                {
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending Review</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="ToggleMaintenance" asp-route-id="@item.EquipmentId" method="post" class="d-inline">
+                                    @if (item.AvailabilityStatus == AvailabilityStatus.Available)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Click to put in Maintenance">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Available
+                                        </button>
+                                    }
+                                    else if (item.AvailabilityStatus == AvailabilityStatus.Maintenance)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-warning text-dark" title="Click to make Available">
+                                            <i class="bi bi-wrench-adjustable me-1"></i> Maintenance
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-dark">@item.AvailabilityStatus</span>
+                                    }
+                                </form>
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="d-flex gap-1 justify-content-end">
+                                    <a asp-action="Details" asp-route-id="@item.EquipmentId" class="btn btn-sm btn-outline-secondary" title="View Public Page">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.EquipmentId" class="btn btn-sm btn-outline-primary" title="Edit Listing">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.EquipmentId" method="post" onsubmit="return confirm('Are you sure you want to delete @item.EquipmentName?');" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Listing">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

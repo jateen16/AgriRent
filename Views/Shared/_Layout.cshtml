@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AgriRent - Agriculture Equipment Rental Marketplace</title>
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Local Bootstrap Icons (No CDN latency) -->
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" asp-append-version="true" />
+    <!-- Custom site theme -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AgricultureEquipmentRental.styles.css" asp-append-version="true" />
+    <!-- Fast Non-Blocking Google Fonts with Instant System Font Fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" media="print" onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap">
+    </noscript>
+    <style>
+        :root {
+            --primary-green: #2E7D32;
+            --primary-hover: #1b5e20;
+            --accent-yellow: #F9A825;
+            --earth-brown: #5D4037;
+            --light-neutral: #F5F5F0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--light-neutral);
+            color: #333333;
+        }
+
+        .navbar {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--primary-green) !important;
+            font-size: 1.6rem;
+        }
+
+        .btn-success {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+
+        .btn-success:hover, .btn-success:focus {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        .btn-outline-success {
+            color: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+
+        .btn-outline-success:hover {
+            background-color: var(--primary-green);
+            border-color: var(--primary-green);
+        }
+
+        .bg-success {
+            background-color: var(--primary-green) !important;
+        }
+
+        .text-success {
+            color: var(--primary-green) !important;
+        }
+
+        .footer {
+            background-color: var(--earth-brown);
+            color: #E0D4D0 !important;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        .footer a {
+            color: var(--accent-yellow) !important;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light border-bottom py-3 mb-4">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-sprout-fill text-success fs-3 me-2"></i>AgriRent
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">@AppLocalizer.T("Home")</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Equipment" asp-action="Index">@AppLocalizer.T("Marketplace")</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Home" asp-action="Privacy">@AppLocalizer.T("Privacy Policy")</a>
+                        </li>
+                    </ul>
+                        <!-- Language Selector -->
+                        @{
+                            var requestCulture = Context.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
+                            var currentCulture = requestCulture?.RequestCulture.UICulture.Name ?? "en-US";
+                            var returnUrl = Context.Request.Path + Context.Request.QueryString;
+                        }
+                        <div class="dropdown" id="langSelector">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-translate me-1"></i>
+                                @(currentCulture == "hi-IN" ? "हिन्दी" : currentCulture == "mr-IN" ? "मराठी" : "English")
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li>
+                                    <form asp-controller="Home" asp-action="SetLanguage" method="post">
+                                        <input type="hidden" name="culture" value="en-US" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="dropdown-item @(currentCulture == "en-US" ? "active" : "")">English</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form asp-controller="Home" asp-action="SetLanguage" method="post">
+                                        <input type="hidden" name="culture" value="hi-IN" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="dropdown-item @(currentCulture == "hi-IN" ? "active" : "")">हिन्दी (Hindi)</button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form asp-controller="Home" asp-action="SetLanguage" method="post">
+                                        <input type="hidden" name="culture" value="mr-IN" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="dropdown-item @(currentCulture == "mr-IN" ? "active" : "")">मराठी (Marathi)</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <partial name="_LoginPartial" />
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3" style="min-height: 70vh;">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer text-muted border-top">
+        <div class="container text-center">
+            <div class="row">
+                <div class="col-md-6 text-md-start mb-3 mb-md-0">
+                    <span class="fw-semibold">&copy; 2026 - @AppLocalizer.T("Agriculture Farm Equipment Rental System")</span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="me-3">@AppLocalizer.T("Home")</a>
+                    <a asp-area="" asp-controller="Equipment" asp-action="Index" class="me-3">@AppLocalizer.T("Marketplace")</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">@AppLocalizer.T("Privacy")</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    
+    <script>
+        // Check for notifications count
+        document.addEventListener("DOMContentLoaded", function () {
+            const badge = document.getElementById("notificationCountBadge");
+            if (badge) {
+                fetch("/Notification/GetUnreadCount")
+                    .then(response => response.json())
+                    .then(count => {
+                        if (count > 0) {
+                            badge.textContent = count;
+                            badge.classList.remove("d-none");
+                        } else {
+                            badge.classList.add("d-none");
+                        }
+                    })
+                    .catch(err => console.log("Failed to fetch notification count:", err));
+            }
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

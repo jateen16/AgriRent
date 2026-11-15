@@ -1,0 +1,82 @@
+@model List<AgricultureEquipmentRental.Models.Review>
+@{
+    ViewData["Title"] = "Manage Reviews";
+}
+
+<div class="container-fluid my-4">
+    <div class="card border-0 shadow-sm p-4">
+        <h3 class="fw-bold text-success mb-2"><i class="bi bi-star-half me-2"></i>Review Moderation</h3>
+        <p class="text-muted mb-4">View and moderate equipment ratings & reviews submitted by farmers.</p>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-1"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th class="ps-3">Equipment</th>
+                        <th>Farmer</th>
+                        <th>Rating</th>
+                        <th>Review Text</th>
+                        <th>Date</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No reviews found.</td>
+                        </tr>
+                    }
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="ps-3">
+                                <a asp-controller="Equipment" asp-action="Details" asp-route-id="@r.EquipmentId" class="fw-bold text-success text-decoration-none">
+                                    @r.Equipment.EquipmentName
+                                </a>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@r.User.FullName</div>
+                                <div class="text-muted small">@r.User.Email</div>
+                            </td>
+                            <td>
+                                <div class="text-warning">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= r.Rating)
+                                        {
+                                            <i class="bi bi-star-fill"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-star"></i>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                            <td class="small" style="max-width: 300px;">
+                                <span class="text-secondary">@r.ReviewText</span>
+                            </td>
+                            <td class="small text-muted">@r.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="text-end pe-3">
+                                <form asp-action="DeleteReview" asp-route-id="@r.ReviewId" method="post" onsubmit="return confirm('Are you sure you want to remove this review?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash3"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

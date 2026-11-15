@@ -1,0 +1,105 @@
+@using Microsoft.AspNetCore.Identity
+@using AgricultureEquipmentRental.Models
+@using AgricultureEquipmentRental.Helpers
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    var user = await UserManager.GetUserAsync(User);
+    var roles = user != null ? await UserManager.GetRolesAsync(user) : new List<string>();
+    var role = roles.Count > 0 ? roles[0] : "";
+    var dashboardAction = "Index";
+    var dashboardController = "Home";
+
+    if (role == "Admin") { dashboardAction = "Dashboard"; dashboardController = "Admin"; }
+    else if (role == "Farmer") { dashboardAction = "Dashboard"; dashboardController = "Farmer"; }
+    else if (role == "Owner") { dashboardAction = "Dashboard"; dashboardController = "Owner"; }
+    else if (role == "Organization") { dashboardAction = "Dashboard"; dashboardController = "Organization"; }
+
+    <!-- Notification Icon -->
+    <li class="nav-item me-2 position-relative d-flex align-items-center" id="notificationBellContainer">
+        <!-- Rendered dynamically by javascript API fetch to keep it fresh -->
+        <a class="nav-link text-success position-relative py-2" asp-controller="Notification" asp-action="Index" title="@AppLocalizer.T("Notifications")">
+            <i class="bi bi-bell-fill fs-5"></i>
+            <span class="position-absolute top-1 start-75 translate-middle badge rounded-pill bg-danger d-none" id="notificationCountBadge">
+                0
+            </span>
+        </a>
+    </li>
+
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-dark d-flex align-items-center py-1" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            @if (user != null && !string.IsNullOrEmpty(user.ProfileImagePath))
+            {
+                <img src="@user.ProfileImagePath" class="rounded-circle me-2 border border-success border-2" style="width: 32px; height: 32px; object-fit: cover;" alt="Profile Picture" />
+            }
+            else
+            {
+                <i class="bi bi-person-circle fs-5 me-2 text-success"></i>
+            }
+            <span class="fw-semibold">@(user?.FullName ?? User.Identity?.Name)</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end border-0 shadow" aria-labelledby="navbarDropdown">
+            <li>
+                <div class="dropdown-header text-muted">@AppLocalizer.T("Signed in as") <strong class="text-success">@role</strong></div>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <a class="dropdown-item fw-semibold" asp-controller="@dashboardController" asp-action="@dashboardAction">
+                    <i class="bi bi-speedometer2 text-success me-2"></i>@AppLocalizer.T("My Dashboard")
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item fw-semibold" asp-controller="Account" asp-action="Profile">
+                    <i class="bi bi-person-fill text-success me-2"></i>@AppLocalizer.T("My Profile")
+                </a>
+            </li>
+            @if (role == "Farmer")
+            {
+                <li>
+                    <a class="dropdown-item fw-semibold" asp-controller="Booking" asp-action="MyBookings">
+                        <i class="bi bi-calendar-check-fill text-success me-2"></i>@AppLocalizer.T("My Bookings")
+                    </a>
+                </li>
+            }
+            else if (role == "Owner" || role == "Organization")
+            {
+                <li>
+                    <a class="dropdown-item fw-semibold" asp-controller="Equipment" asp-action="MyEquipment">
+                        <i class="bi bi-gear-fill text-success me-2"></i>@AppLocalizer.T("My Equipment")
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item fw-semibold" asp-controller="Owner" asp-action="BookingRequests">
+                        <i class="bi bi-clipboard-check-fill text-success me-2"></i>@AppLocalizer.T("Booking Requests")
+                    </a>
+                </li>
+            }
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form class="form-inline" asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                    <button type="submit" class="dropdown-item fw-semibold text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>@AppLocalizer.T("Logout")
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="btn btn-outline-success fw-bold me-2 px-3 py-2" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-box-arrow-in-right me-1"></i>@AppLocalizer.T("Login")
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="btn btn-success fw-bold px-3 py-2 shadow-sm text-white" asp-controller="Account" asp-action="Register">
+            <i class="bi bi-person-plus-fill me-1"></i>@AppLocalizer.T("Register")
+        </a>
+    </li>
+}
+</ul>

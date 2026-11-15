@@ -1,0 +1,159 @@
+@model AgricultureEquipmentRental.ViewModels.Account.ProfileViewModel
+@{
+    ViewData["Title"] = "User Profile";
+}
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Sidebar / Avatar Card -->
+        <div class="col-lg-4 mb-4">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card border-0 shadow-lg text-center p-4">
+                <div class="card-body">
+                    <div class="mb-3 position-relative d-inline-block">
+                        @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+                        {
+                            <img src="@Model.ProfileImagePath" class="rounded-circle border border-success border-4 shadow-sm" style="width: 150px; height: 150px; object-fit: cover;" alt="Profile Picture" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center border border-success border-4 shadow-sm mx-auto" style="width: 150px; height: 150px;">
+                                <i class="bi bi-person-fill" style="font-size: 5rem;"></i>
+                            </div>
+                        }
+                    </div>
+                    <h4 class="fw-bold text-dark mt-2 mb-1">@Model.FullName</h4>
+                    <span class="badge bg-success-subtle text-success border border-success fw-bold px-3 py-2 mb-3">@Model.Role</span>
+                    
+                    <div class="border-top pt-3 text-start">
+                        <div class="mb-2 d-flex justify-content-between">
+                            <span class="text-muted small">Status:</span>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Inactive</span>
+                            }
+                        </div>
+                        <div class="mb-2 d-flex justify-content-between">
+                            <span class="text-muted small">Verification:</span>
+                            @if (Model.IsVerified)
+                            {
+                                <span class="badge bg-primary"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Profile Form -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Profile Details</h5>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <input type="hidden" asp-for="Id" />
+
+                        <h5 class="fw-bold mb-3 text-success border-bottom pb-2">
+                            <i class="bi bi-info-circle me-1"></i> Personal details
+                        </h5>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label asp-for="FullName" class="form-label fw-semibold"></label>
+                                <input asp-for="FullName" class="form-control border-success-subtle" />
+                                <span asp-validation-for="FullName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ProfileImage" class="form-label fw-semibold"></label>
+                                <input asp-for="ProfileImage" class="form-control border-success-subtle" type="file" accept=".jpg,.jpeg,.png" />
+                                <span asp-validation-for="ProfileImage" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label asp-for="Email" class="form-label fw-semibold"></label>
+                                <input asp-for="Email" class="form-control bg-light text-muted border-success-subtle" readonly />
+                                <div class="form-text small">Email cannot be changed.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label fw-semibold"></label>
+                                <input asp-for="Phone" class="form-control border-success-subtle" />
+                                <span asp-validation-for="Phone" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold my-4 text-success border-bottom pb-2">
+                            <i class="bi bi-geo-alt me-1"></i> Location Details
+                        </h5>
+
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label fw-semibold"></label>
+                            <input asp-for="Address" class="form-control border-success-subtle" />
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label asp-for="Village" class="form-label fw-semibold"></label>
+                                <input asp-for="Village" class="form-control border-success-subtle" />
+                                <span asp-validation-for="Village" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label asp-for="Taluka" class="form-label fw-semibold"></label>
+                                <input asp-for="Taluka" class="form-control border-success-subtle" />
+                                <span asp-validation-for="Taluka" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="District" class="form-label fw-semibold"></label>
+                                <input asp-for="District" class="form-control border-success-subtle" />
+                                <span asp-validation-for="District" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label asp-for="State" class="form-label fw-semibold"></label>
+                                <input asp-for="State" class="form-control border-success-subtle" />
+                                <span asp-validation-for="State" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Pincode" class="form-label fw-semibold"></label>
+                                <input asp-for="Pincode" class="form-control border-success-subtle" />
+                                <span asp-validation-for="Pincode" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-success fw-bold px-4 py-2 shadow-sm">
+                                <i class="bi bi-save me-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

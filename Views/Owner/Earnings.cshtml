@@ -1,0 +1,139 @@
+﻿@model AgricultureEquipmentRental.ViewModels.Owner.EarningsViewModel
+@{
+    ViewData["Title"] = "Owner Earnings & Analytics";
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h3 class="fw-bold text-success mb-1"><i class="bi bi-cash-coin me-2"></i>Earnings & Rental Analytics</h3>
+            <p class="text-muted mb-0">Track revenue generated from your agricultural machinery fleet.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a asp-action="Dashboard" class="btn btn-outline-success fw-bold">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Revenue Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 bg-success text-white">
+                <div class="card-body">
+                    <span class="text-white-50 small">Total Lifetime Earnings</span>
+                    <h2 class="fw-bold mt-2 mb-0">&#8377;@Model.TotalEarnings.ToString("N0")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Current Month Earnings</span>
+                    <h2 class="fw-bold mt-2 mb-0 text-success">&#8377;@Model.MonthlyEarnings.ToString("N0")</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Completed Rentals</span>
+                    <h2 class="fw-bold mt-2 mb-0 text-dark">@Model.CompletedRentals</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <span class="text-muted small">Active & Pending Hires</span>
+                    <h2 class="fw-bold mt-2 mb-0 text-warning-emphasis">@Model.PendingRentals</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Revenue Trend -->
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold text-success mb-3"><i class="bi bi-graph-up me-2"></i>Monthly Revenue Trend (&#8377;)</h5>
+        <div style="height: 280px;">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Machine breakdown table -->
+    <div class="card border-0 shadow-sm p-4">
+        <h5 class="fw-bold text-success mb-3"><i class="bi bi-truck me-2"></i>Equipment Utilization & Earnings Breakdown</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th class="ps-3">Equipment</th>
+                        <th>Category</th>
+                        <th>Total Rentals</th>
+                        <th>Total Rental Days</th>
+                        <th class="text-end pe-3">Revenue Earned</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.EquipmentBreakdown.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">No completed rental revenue recorded yet.</td>
+                        </tr>
+                    }
+                    @foreach (var item in Model.EquipmentBreakdown)
+                    {
+                        <tr>
+                            <td class="ps-3 fw-bold">@item.EquipmentName</td>
+                            <td><span class="badge bg-secondary">@item.CategoryName</span></td>
+                            <td>@item.TotalRentals times</td>
+                            <td>@item.TotalRentalDays days</td>
+                            <td class="text-end pe-3 fw-bold text-success">&#8377;@item.TotalRevenue.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyLabels));
+            const data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyRevenueData));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenue (&#8377;)',
+                        data: data,
+                        backgroundColor: '#2E7D32',
+                        borderColor: '#1b5e20',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (value) {
+                                    return '&#8377;' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

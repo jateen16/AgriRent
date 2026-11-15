@@ -1,0 +1,69 @@
+@model AgricultureEquipmentRental.ViewModels.Owner.OwnerRegistrationViewModel
+@{
+    ViewData["Title"] = "Owner Profile Settings";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h3 class="fw-bold text-success mb-1"><i class="bi bi-person-badge-fill me-2"></i>Owner / CHC Profile</h3>
+                    <p class="text-muted mb-0">Configure your equipment rental business details and auto-approval preferences.</p>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Register" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <input type="hidden" asp-for="OwnerId" />
+
+                        <div class="mb-3">
+                            <label asp-for="OwnerType" class="form-label fw-semibold"></label>
+                            <select asp-for="OwnerType" class="form-select border-success-subtle" asp-items="Html.GetEnumSelectList<OwnerType>()">
+                            </select>
+                            <span asp-validation-for="OwnerType" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="OrganizationName" class="form-label fw-semibold"></label>
+                            <input asp-for="OrganizationName" class="form-control border-success-subtle" placeholder="e.g. Pune Krishi Kendra (leave blank if private owner)" />
+                            <span asp-validation-for="OrganizationName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="GovRegistrationNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="GovRegistrationNumber" class="form-control border-success-subtle" placeholder="e.g. CHC-MH-PUNE-001" />
+                            <span asp-validation-for="GovRegistrationNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Description" class="form-control border-success-subtle" rows="4" placeholder="Describe your farm, machinery fleet, or service center..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4 form-check border-top pt-3">
+                            <input class="form-check-input" asp-for="AutoApproveBookings" />
+                            <label class="form-check-label fw-semibold" asp-for="AutoApproveBookings">
+                                Enable Automatic Booking Approval
+                            </label>
+                            <div class="form-text text-muted small">
+                                When enabled, booking requests submitted by farmers are automatically approved without requiring manual owner review (recommended for CHCs & FPOs).
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Dashboard" class="btn btn-outline-secondary fw-bold">Cancel</a>
+                            <button type="submit" class="btn btn-success fw-bold px-4">
+                                <i class="bi bi-save me-1"></i> Save Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

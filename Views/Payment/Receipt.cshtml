@@ -1,0 +1,101 @@
+@model AgricultureEquipmentRental.ViewModels.Payment.PaymentReceiptViewModel
+@{
+    ViewData["Title"] = "Payment Receipt & Pickup Pass";
+    var b = Model.Booking;
+    var p = Model.Payment;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4 text-center">
+                <!-- Success Icon -->
+                <div class="mb-3">
+                    <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center shadow" style="width: 80px; height: 80px;">
+                        <i class="bi bi-check-lg fs-1"></i>
+                    </div>
+                </div>
+
+                <h3 class="fw-bold text-success mb-1">Payment Successful!</h3>
+                <p class="text-muted mb-4">Your equipment rental is confirmed and secured.</p>
+
+                <!-- Details Box -->
+                <div class="card border-0 bg-light p-4 rounded-3 text-start mb-4">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Booking Code</span>
+                            <span class="fw-bold text-dark fs-5 font-monospace">#@b.BookingCode</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Transaction ID</span>
+                            <span class="fw-bold text-dark small font-monospace">@p.TransactionId</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Amount Paid</span>
+                            <span class="fw-bold text-success fs-5">&#8377;@p.Amount.ToString("N2")</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <span class="text-muted small d-block">Payment Mode</span>
+                            <span class="fw-semibold text-dark">@p.PaymentMethod</span>
+                        </div>
+                        @if (b.TravelCost > 0 || b.DistanceKm > 0)
+                        {
+                            <div class="col-sm-6">
+                                <span class="text-muted small d-block">Transit Distance</span>
+                                <span class="fw-semibold text-dark">@b.DistanceKm.ToString("N0") km (&#8377;@b.TravelCost.ToString("N2"))</span>
+                            </div>
+                        }
+                        <div class="col-12 border-top pt-3">
+                            <span class="text-muted small d-block">Reserved Machine</span>
+                            <span class="fw-bold text-dark">@b.Equipment.EquipmentName (@b.Equipment.Brand @b.Equipment.Model)</span>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-muted small d-block">Rental Period</span>
+                            <span class="fw-bold text-dark">@b.StartDate:dd MMM yyyy to @b.EndDate:dd MMM yyyy (@b.NumberOfDays Days)</span>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-muted small d-block">Pickup Location</span>
+                            <span class="fw-semibold text-dark"><i class="bi bi-geo-alt-fill text-danger me-1"></i>@b.Equipment.Village, @b.Equipment.Taluka, @b.Equipment.District, @b.Equipment.State</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pickup QR Code Verification Card -->
+                @if (!string.IsNullOrEmpty(Model.QRCodePath))
+                {
+                    <div class="card border border-success bg-success-subtle p-4 mb-4 rounded-3">
+                        <h5 class="fw-bold text-success mb-2">
+                            <i class="bi bi-qr-code-scan me-2"></i>Official Pickup QR Pass
+                        </h5>
+                        <p class="small text-muted mb-3">Present this digital QR pass to the machinery owner upon pickup to verify and receive the equipment.</p>
+                        
+                        <div class="text-center mb-2">
+                            <img src="@Model.QRCodePath" class="border border-success rounded p-2 bg-white shadow-sm" style="width: 180px; height: 180px;" alt="Pickup QR Pass" />
+                        </div>
+                        <span class="text-muted text-xs font-monospace">#@b.BookingCode &bull; Verified Digital Pass</span>
+                    </div>
+                }
+
+                <!-- Action CTAs -->
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a asp-action="DownloadInvoice" asp-route-bookingId="@b.BookingId" class="btn btn-success fw-bold px-4 py-2 shadow-sm">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download PDF Invoice
+                    </a>
+                    <a asp-controller="Booking" asp-action="Details" asp-route-id="@b.BookingId" class="btn btn-outline-secondary fw-bold px-4 py-2">
+                        <i class="bi bi-eye me-1"></i> View Booking Details
+                    </a>
+                    <a asp-controller="Farmer" asp-action="Dashboard" class="btn btn-outline-success fw-bold px-4 py-2">
+                        <i class="bi bi-house-door me-1"></i> My Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .bg-success-subtle { background-color: #E8F5E9 !important; }
+        .text-xs { font-size: 0.75rem; }
+    </style>
+}

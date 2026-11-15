@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container my-5 text-center">
+    <div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+        <div class="col-md-6 col-sm-10">
+            <div class="mb-4">
+                <i class="bi bi-shield-slash-fill text-danger" style="font-size: 6rem;"></i>
+            </div>
+            <h1 class="display-5 fw-bold text-danger">403 - Access Denied</h1>
+            <p class="lead text-muted mb-4">You do not have permission to access this page.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="/" class="btn btn-outline-success btn-lg fw-bold"><i class="bi bi-house-door me-2"></i> Go Home</a>
+                <button onclick="history.back()" class="btn btn-success btn-lg fw-bold"><i class="bi bi-arrow-left me-2"></i> Go Back</button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,180 @@
+@model AgricultureEquipmentRental.ViewModels.Booking.BookingCreateViewModel
+@{
+    ViewData["Title"] = $"Book {Model.Equipment?.EquipmentName}";
+    var eq = Model.Equipment!;
+    var primaryImg = eq.Images.FirstOrDefault(i => i.IsPrimary)?.ImagePath ?? "/images/no-image.png";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="card-header bg-white border-0 py-3">
+                    <h3 class="fw-bold text-success mb-1"><i class="bi bi-calendar-check-fill me-2"></i>Book Agricultural Machinery</h3>
+                    <p class="text-muted mb-0">Select your intended rental dates to verify real-time availability and calculate pricing.</p>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Machine Overview -->
+                        <div class="col-md-5">
+                            <div class="card border-0 bg-light p-3 h-100 rounded-3">
+                                <img src="@primaryImg" class="img-fluid rounded mb-3" style="max-height: 220px; object-fit: cover;" alt="@eq.EquipmentName" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                                <h5 class="fw-bold text-dark mb-1">@eq.EquipmentName</h5>
+                                <span class="badge bg-success mb-2 align-self-start">@eq.Category.CategoryName</span>
+                                <p class="text-muted small mb-2">@eq.Brand @eq.Model (@eq.ManufacturingYear)</p>
+                                <p class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-danger me-1"></i> @eq.Village, @eq.Taluka, @eq.District</p>
+                                
+                                <div class="border-top pt-2 mt-auto">
+                                    <div class="d-flex justify-content-between small text-muted mb-1">
+                                        <span>Daily Rental:</span>
+                                        <span class="fw-bold text-success">&#8377;@eq.DailyRate.ToString("N0")/day</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between small text-muted mb-1">
+                                        <span>Weekly Rental:</span>
+                                        <span class="fw-bold text-secondary">&#8377;@eq.WeeklyRate.ToString("N0")/week</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between small text-muted">
+                                        <span>Security Deposit:</span>
+                                        <span class="fw-bold text-dark">&#8377;@eq.SecurityDeposit.ToString("N0")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date Selection & Price Summary -->
+                        <div class="col-md-7">
+                            <form asp-action="Create" method="post" id="bookingForm">
+                                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                                <input type="hidden" asp-for="EquipmentId" id="equipmentIdInput" />
+
+                                <!-- Dates Picker -->
+                                <h5 class="fw-bold text-success border-bottom pb-2 mb-3"><i class="bi bi-calendar-event me-1"></i>Select Rental Dates</h5>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-sm-6 mb-3 mb-sm-0">
+                                        <label asp-for="StartDate" class="form-label fw-semibold"></label>
+                                        <input asp-for="StartDate" type="date" class="form-control border-success-subtle" id="startDateInput" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" onchange="calculatePrice()" />
+                                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <label asp-for="EndDate" class="form-label fw-semibold"></label>
+                                        <input asp-for="EndDate" type="date" class="form-control border-success-subtle" id="endDateInput" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" onchange="calculatePrice()" />
+                                        <span asp-validation-for="EndDate" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <!-- Travel / Transit Distance -->
+                                <div class="mb-3">
+                                    <label asp-for="DistanceKm" class="form-label fw-semibold"><i class="bi bi-truck me-1 text-success"></i>Transit / Delivery Distance (km)</label>
+                                    <div class="input-group">
+                                        <input asp-for="DistanceKm" type="number" min="0" max="500" step="1" class="form-control border-success-subtle" id="distanceInput" onchange="calculatePrice()" oninput="calculatePrice()" />
+                                        <span class="input-group-text bg-light text-muted">km</span>
+                                    </div>
+                                    <span asp-validation-for="DistanceKm" class="text-danger small"></span>
+                                    <small class="text-muted d-block mt-1">
+                                        Estimated road transit distance from equipment center to your farm. Calculated at &#8377;20/km.
+                                    </small>
+                                </div>
+
+                                <!-- Live Availability Status Box -->
+                                <div id="availabilityAlert" class="alert alert-success d-flex align-items-center py-2 mb-3">
+                                    <i class="bi bi-check-circle-fill me-2 fs-5" id="availIcon"></i>
+                                    <span id="availMessage" class="small fw-semibold">Checking date availability...</span>
+                                </div>
+
+                                <!-- Dynamic Price Calculation Summary -->
+                                <div class="card border-0 bg-success-subtle p-3 mb-4 rounded-3">
+                                    <h6 class="fw-bold text-success mb-3"><i class="bi bi-receipt me-1"></i>Estimated Cost Breakdown</h6>
+                                    
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted small">Total Rental Duration:</span>
+                                        <span class="fw-bold" id="displayDays">@Model.NumberOfDays Days</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted small">Rental Charges (<span id="calcFormula">@Model.NumberOfDays &times; &#8377;@Model.DailyRate.ToString("N0")</span>):</span>
+                                        <span class="fw-bold text-dark" id="displaySubTotal">&#8377;@Model.SubTotal.ToString("N0")</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted small">Distance Travel Cost (<span id="distFormula">@Model.DistanceKm.ToString("N0") km &times; &#8377;@Model.TravelRatePerKm.ToString("N0")</span>):</span>
+                                        <span class="fw-bold text-dark" id="displayTravelCost">&#8377;@Model.TravelCost.ToString("N0")</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                                        <span class="text-muted small">Refundable Security Deposit:</span>
+                                        <span class="fw-bold text-secondary" id="displayDeposit">&#8377;@Model.SecurityDeposit.ToString("N0")</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <span class="fw-bold text-dark">Total Amount:</span>
+                                        <span class="fs-4 fw-bold text-success" id="displayTotal">&#8377;@Model.TotalAmount.ToString("N0")</span>
+                                    </div>
+                                    <span class="text-muted text-xs mt-1">* Security deposit will be refunded after safe machine return.</span>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-success btn-lg fw-bold py-3 shadow" id="submitBookingBtn">
+                                        <i class="bi bi-check2-circle me-2"></i> Confirm & Submit Booking Request
+                                    </button>
+                                    <a asp-controller="Equipment" asp-action="Details" asp-route-id="@eq.EquipmentId" class="btn btn-outline-secondary fw-bold">
+                                        Cancel
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function calculatePrice() {
+            const eqId = document.getElementById('equipmentIdInput').value;
+            const startVal = document.getElementById('startDateInput').value;
+            const endVal = document.getElementById('endDateInput').value;
+            const distVal = document.getElementById('distanceInput')?.value || 0;
+            const alertBox = document.getElementById('availabilityAlert');
+            const icon = document.getElementById('availIcon');
+            const msg = document.getElementById('availMessage');
+            const btn = document.getElementById('submitBookingBtn');
+
+            if (!startVal || !endVal) return;
+
+            fetch(`/Booking/CheckAvailability?equipmentId=${eqId}&startDate=${startVal}&endDate=${endVal}&distanceKm=${distVal}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.available) {
+                        alertBox.className = "alert alert-success d-flex align-items-center py-2 mb-3";
+                        icon.className = "bi bi-check-circle-fill me-2 fs-5 text-success";
+                        msg.textContent = `Available for ${data.numberOfDays} days!`;
+                        btn.disabled = false;
+
+                        document.getElementById('displayDays').textContent = `${data.numberOfDays} Days`;
+                        document.getElementById('calcFormula').innerHTML = `${data.numberOfDays} &times; &#8377;${data.dailyRate.toLocaleString()}`;
+                        document.getElementById('displaySubTotal').innerHTML = `&#8377;${data.subTotal.toLocaleString()}`;
+                        document.getElementById('distFormula').innerHTML = `${data.distanceKm} km &times; &#8377;${data.travelRatePerKm}`;
+                        document.getElementById('displayTravelCost').innerHTML = `&#8377;${data.travelCost.toLocaleString()}`;
+                        document.getElementById('displayDeposit').innerHTML = `&#8377;${data.securityDeposit.toLocaleString()}`;
+                        document.getElementById('displayTotal').innerHTML = `&#8377;${data.totalAmount.toLocaleString()}`;
+                    } else {
+                        alertBox.className = "alert alert-danger d-flex align-items-center py-2 mb-3";
+                        icon.className = "bi bi-exclamation-triangle-fill me-2 fs-5 text-danger";
+                        msg.textContent = data.message || "Equipment is already booked for these dates.";
+                        btn.disabled = true;
+                    }
+                })
+                .catch(err => {
+                    console.error("Availability check failed:", err);
+                });
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            calculatePrice();
+        });
+    </script>
+    <style>
+        .bg-success-subtle { background-color: #E8F5E9 !important; }
+        .text-xs { font-size: 0.75rem; }
+    </style>
+}

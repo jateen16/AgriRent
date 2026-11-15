@@ -1,0 +1,188 @@
+@model AgricultureEquipmentRental.Models.ApplicationUser
+@{
+    ViewData["Title"] = "User Details";
+    var role = ViewBag.RoleName as string;
+}
+
+<div class="container my-5">
+    <div class="row">
+        <!-- User summary card -->
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm text-center p-4">
+                <div class="card-body">
+                    <div class="mb-3 position-relative d-inline-block">
+                        @if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+                        {
+                            <img src="@Model.ProfileImagePath" class="rounded-circle border border-success border-4 shadow-sm" style="width: 130px; height: 130px; object-fit: cover;" alt="avatar" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center border border-success border-4 shadow-sm mx-auto" style="width: 130px; height: 130px;">
+                                <i class="bi bi-person-fill" style="font-size: 4rem;"></i>
+                            </div>
+                        }
+                    </div>
+                    <h4 class="fw-bold text-dark mt-2 mb-1">@Model.FullName</h4>
+                    <span class="badge bg-success-subtle text-success border border-success fw-bold px-3 py-2 mb-3">@role</span>
+
+                    <div class="border-top pt-3 text-start mb-3">
+                        <div class="mb-2 d-flex justify-content-between">
+                            <span class="text-muted small">Status:</span>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Blocked</span>
+                            }
+                        </div>
+                        <div class="mb-2 d-flex justify-content-between">
+                            <span class="text-muted small">Verification:</span>
+                            @if (Model.IsVerified)
+                            {
+                                <span class="badge bg-primary">Verified</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            }
+                        </div>
+                        <div class="mb-2 d-flex justify-content-between">
+                            <span class="text-muted small">Join Date:</span>
+                            <span class="fw-semibold small">@Model.CreatedAt.ToString("dd MMM yyyy")</span>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <!-- Verification toggle -->
+                        <form asp-action="VerifyUser" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            @if (Model.IsVerified)
+                            {
+                                <input type="hidden" name="isVerified" value="false" />
+                                <button type="submit" class="btn btn-outline-warning w-100 fw-bold">
+                                    <i class="bi bi-x-circle me-1"></i> Revoke Verification
+                                </button>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="isVerified" value="true" />
+                                <button type="submit" class="btn btn-primary w-100 fw-bold">
+                                    <i class="bi bi-patch-check-fill me-1"></i> Verify User
+                                </button>
+                            }
+                        </form>
+                        
+                        <form asp-action="ToggleUserActive" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Are you sure?');">
+                            @if (Model.IsActive)
+                            {
+                                <button type="submit" class="btn btn-danger w-100 fw-bold">
+                                    <i class="bi bi-slash-circle me-1"></i> Block Account
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-success w-100 fw-bold">
+                                    <i class="bi bi-check-circle me-1"></i> Activate Account
+                                </button>
+                            }
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information details -->
+        <div class="col-lg-8">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-1"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-card-text me-2"></i>Profile & Location Info</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-3 text-muted fw-semibold">Email:</div>
+                        <div class="col-sm-9">@Model.Email</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 text-muted fw-semibold">Phone:</div>
+                        <div class="col-sm-9">@Model.PhoneNumber</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 text-muted fw-semibold">Address:</div>
+                        <div class="col-sm-9">@Model.Address</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-3 text-muted fw-semibold">Location:</div>
+                        <div class="col-sm-9">Village @Model.Village, Taluka @Model.Taluka, District @Model.District, State @Model.State, Pincode @Model.Pincode</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Owner profile info if applicable -->
+            @if (Model.OwnerProfile != null)
+            {
+                <div class="card border-0 shadow-sm mb-4 border-start border-success border-4">
+                    <div class="card-header bg-light py-3">
+                        <h5 class="mb-0 fw-bold text-success"><i class="bi bi-briefcase me-2"></i>Equipment Owner Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted fw-semibold">Owner Type:</div>
+                            <div class="col-sm-8 font-monospace">@Model.OwnerProfile.OwnerType</div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.OwnerProfile.OrganizationName))
+                        {
+                            <div class="row mb-3">
+                                <div class="col-sm-4 text-muted fw-semibold">Organization Name:</div>
+                                <div class="col-sm-8 fw-bold">@Model.OwnerProfile.OrganizationName</div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.OwnerProfile.GovRegistrationNumber))
+                        {
+                            <div class="row mb-3">
+                                <div class="col-sm-4 text-muted fw-semibold">Gov Registration No:</div>
+                                <div class="col-sm-8"><span class="badge bg-secondary font-monospace">@Model.OwnerProfile.GovRegistrationNumber</span></div>
+                            </div>
+                        }
+                        <div class="row mb-3">
+                            <div class="col-sm-4 text-muted fw-semibold">Description:</div>
+                            <div class="col-sm-8">@Model.OwnerProfile.Description</div>
+                        </div>
+                        <div class="row mb-3 align-items-center border-top pt-3 mt-3">
+                            <div class="col-sm-8">
+                                <div class="fw-semibold">Auto-Approve Bookings</div>
+                                <div class="text-muted small">If enabled, bookings submitted to this owner will bypass manual approval. (Normally enabled for Government CHC).</div>
+                            </div>
+                            <div class="col-sm-4 text-sm-end">
+                                <form asp-action="ToggleAutoApprove" method="post">
+                                    <input type="hidden" name="ownerId" value="@Model.OwnerProfile.OwnerId" />
+                                    @if (Model.OwnerProfile.AutoApproveBookings)
+                                    {
+                                        <button type="submit" class="btn btn-success"><i class="bi bi-toggle-on fs-5 me-1"></i> Enabled</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-toggle-off fs-5 me-1"></i> Disabled</button>
+                                    }
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="d-flex">
+                <a asp-action="Users" class="btn btn-outline-success fw-bold"><i class="bi bi-arrow-left me-1"></i> Back to User List</a>
+            </div>
+        </div>
+    </div>
+</div>
